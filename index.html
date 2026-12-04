@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ZOMBIE 1990 — HD-2D 末日生存原型</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body style="background:#090b10;color:#e4e1d8;">
+    <div id="game-root"></div>
+
+    <!-- Immediate Loading Screen (shown before JS/GLB finishes loading) -->
+    <div id="loading-screen" class="loading-screen">
+      <div class="loading-box">
+        <div class="loading-kicker">1990 EMERGENCY BROADCAST SYSTEM</div>
+        <h1 class="loading-title">ZOMBIE 1990</h1>
+        <p class="loading-subtitle">HD-2D × LOW-POLY 末日生存原型</p>
+
+        <div class="loading-progress-wrap">
+          <div class="loading-progress-track">
+            <div id="loading-bar-fill" class="loading-progress-fill" style="width: 6%"></div>
+          </div>
+          <div class="loading-meta">
+            <span id="loading-status">正在初始化渲染引擎與生存模組……</span>
+            <span id="loading-percent">6%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Menu / ESC Pause Menu Overlay -->
+    <div id="main-menu-overlay" class="menu-overlay hidden">
+      <div class="menu-panel">
+        <!-- Home View -->
+        <div id="menu-home-view">
+          <div id="menu-kicker" class="menu-kicker">AUTUMN 1990 · EXCLUSION ZONE</div>
+          <h1 class="menu-title">ZOMBIE 1990</h1>
+          <p class="menu-desc">在停電與屍群包圍的 1990 年街區搜刮物資、控制噪音，活過今晚。</p>
+
+          <div class="menu-actions">
+            <button id="btn-menu-start" class="menu-btn primary">開始遊戲</button>
+            <button id="btn-menu-editor" class="menu-btn editor-accent">3D 城鎮／建築編輯器</button>
+            <button id="btn-menu-settings" class="menu-btn">遊戲設定（畫質 / 亮度 / 聲音）</button>
+            <button id="btn-menu-restart" class="menu-btn danger-outline hidden">重新開始這一夜</button>
+          </div>
+
+          <div class="menu-controls-card">
+            <div class="menu-controls-title">基本生存操作</div>
+            <div class="menu-controls-grid">
+              <div><kbd>WASD</kbd> 移動</div>
+              <div><kbd>Shift</kbd> 衝刺 · <kbd>C</kbd> 潛行</div>
+              <div><kbd>滑鼠</kbd> 瞄準手電筒</div>
+              <div><kbd>左鍵</kbd> 揮擊 · <kbd>空白</kbd> 推開</div>
+              <div><kbd>E</kbd> 開門 / 搜刮</div>
+              <div><kbd>F</kbd> 手電筒 · <kbd>ESC</kbd> 選單</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Settings View -->
+        <div id="menu-settings-view" class="hidden">
+          <div class="menu-kicker">SYSTEM OPTIONS</div>
+          <h2 class="settings-title">遊戲設定</h2>
+          <p class="settings-hint">調整時可直接透過後方街區畫面即時預覽效果</p>
+
+          <div class="settings-list">
+            <div class="setting-item">
+              <div class="setting-label-group">
+                <span class="setting-label">畫質等級</span>
+                <span class="setting-sub">影響解析度、動態陰影與泛光特效</span>
+              </div>
+              <div class="seg-group" id="seg-quality">
+                <button type="button" class="seg-btn" data-quality="low">低 (效能)</button>
+                <button type="button" class="seg-btn active" data-quality="medium">中 (平衡)</button>
+                <button type="button" class="seg-btn" data-quality="high">高 (極致)</button>
+              </div>
+            </div>
+
+            <div class="setting-item">
+              <div class="setting-label-group">
+                <span class="setting-label">畫面亮度</span>
+                <span id="val-setting-brightness" class="setting-val">100%</span>
+              </div>
+              <input
+                id="slider-brightness"
+                class="setting-slider"
+                type="range"
+                min="60"
+                max="165"
+                step="5"
+                value="100"
+              />
+            </div>
+
+            <div class="setting-item">
+              <div class="setting-label-group">
+                <span class="setting-label">HD-2D 移軸景深</span>
+                <span class="setting-sub">遠近微縮景深模糊效果</span>
+              </div>
+              <button id="btn-setting-tilt" type="button" class="toggle-btn active">開啟</button>
+            </div>
+
+            <div class="setting-item">
+              <div class="setting-label-group">
+                <span class="setting-label">環境天色時段</span>
+                <span class="setting-sub">遊戲中亦可按 T 快速切換</span>
+              </div>
+              <div class="seg-group" id="seg-time">
+                <button type="button" class="seg-btn active" data-preset="0">黃昏</button>
+                <button type="button" class="seg-btn" data-preset="1">深夜</button>
+                <button type="button" class="seg-btn" data-preset="2">霧晨</button>
+              </div>
+            </div>
+
+            <div class="setting-item">
+              <div class="setting-label-group">
+                <span class="setting-label">遊戲音效</span>
+                <span class="setting-sub">合成環境與戰鬥聲響</span>
+              </div>
+              <button id="btn-setting-sound" type="button" class="toggle-btn active">開啟</button>
+            </div>
+
+            <div class="setting-item">
+              <div class="setting-label-group">
+                <span class="setting-label">主音量大小</span>
+                <span id="val-setting-volume" class="setting-val">80%</span>
+              </div>
+              <input
+                id="slider-volume"
+                class="setting-slider"
+                type="range"
+                min="0"
+                max="100"
+                step="5"
+                value="80"
+              />
+            </div>
+          </div>
+
+          <div class="settings-footer">
+            <button id="btn-setting-reset" type="button" class="menu-btn subtle">恢復預設</button>
+            <button id="btn-setting-back" type="button" class="menu-btn primary">儲存並返回</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top-left Survival HUD -->
+    <div id="hud-top-left" class="hud-panel hidden">
+      <div class="brand-row">
+        <span class="brand-title">ZOMBIE 1990</span>
+        <span class="brand-tag">HD-2D PROTOTYPE</span>
+      </div>
+      <div class="stat-group">
+        <div class="stat-row">
+          <span class="stat-label">生命 HP</span>
+          <div class="bar-track"><div id="bar-hp" class="bar-fill hp"></div></div>
+          <span id="val-hp" class="stat-val">100</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">體力 STM</span>
+          <div class="bar-track"><div id="bar-stamina" class="bar-fill stamina"></div></div>
+          <span id="val-stamina" class="stat-val">100</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">飽食 HGR</span>
+          <div class="bar-track"><div id="bar-hunger" class="bar-fill hunger"></div></div>
+          <span id="val-hunger" class="stat-val">100</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">電量 BAT</span>
+          <div class="bar-track"><div id="bar-battery" class="bar-fill battery"></div></div>
+          <span id="val-battery" class="stat-val">100%</span>
+        </div>
+      </div>
+      <div id="status-badges" class="badges-row">
+        <span id="badge-stance" class="badge">站立</span>
+        <span id="badge-bleed" class="badge danger hidden">流血中 [按 1 止血]</span>
+        <span id="badge-indoor" class="badge accent hidden">室內</span>
+      </div>
+    </div>
+
+    <!-- Top-right Atmosphere & Quick Controls -->
+    <div id="hud-top-right" class="hud-panel hidden">
+      <div class="meta-row">
+        <span>擊殺: <strong id="val-kills">0</strong></span>
+        <span>周圍屍群: <strong id="val-zombies">0</strong></span>
+        <span id="val-fps" class="muted">60 FPS</span>
+      </div>
+      <div class="btn-row">
+        <button id="btn-time" class="hud-btn" title="切換時段 (T)">時段: 黃昏</button>
+        <button id="btn-tilt" class="hud-btn active" title="移軸景深濾鏡">景深: 開</button>
+        <button id="btn-open-menu" class="hud-btn accent-btn" title="開啟暫停與設定選單 (ESC)">選單 [ESC]</button>
+      </div>
+      <div class="controls-hint">
+        <div><kbd>WASD</kbd> 移動 · <kbd>Shift</kbd> 衝刺 · <kbd>C</kbd> 潛行</div>
+        <div><kbd>滑鼠</kbd> 瞄準手電筒 · <kbd>左鍵</kbd> 鐵撬揮擊 · <kbd>空白</kbd> 推開</div>
+        <div><kbd>E</kbd> 開門/搜刮 · <kbd>F</kbd> 手電筒 · <kbd>ESC</kbd> 暫停與設定</div>
+      </div>
+    </div>
+
+    <!-- Center-bottom Quickbar -->
+    <div id="hud-bottom" class="hud-panel hidden">
+      <div class="slot active" title="武器：生鏽鐵撬 (左鍵揮擊)">
+        <span class="slot-key">LMB</span>
+        <span class="slot-name">生鏽鐵撬</span>
+        <span class="slot-count">近戰</span>
+      </div>
+      <div id="slot-bandage" class="slot clickable" title="使用繃帶 (按 1)">
+        <span class="slot-key">1</span>
+        <span class="slot-name">止血繃帶</span>
+        <span id="count-bandage" class="slot-count">x2</span>
+      </div>
+      <div id="slot-food" class="slot clickable" title="吃罐頭 (按 2)">
+        <span class="slot-key">2</span>
+        <span class="slot-name">豆子罐頭</span>
+        <span id="count-food" class="slot-count">x2</span>
+      </div>
+      <div id="slot-flashlight" class="slot clickable active" title="切換手電筒 (按 F)">
+        <span class="slot-key">F</span>
+        <span class="slot-name">手電筒</span>
+        <span id="state-flashlight" class="slot-count">ON</span>
+      </div>
+    </div>
+
+    <!-- Floating Interaction Prompt -->
+    <div id="interact-prompt" class="interact-prompt hidden"></div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Death / Game Over Overlay -->
+    <div id="gameover-overlay" class="overlay hidden">
+      <div class="overlay-card">
+        <div class="overlay-kicker">THIS IS HOW YOU DIED</div>
+        <h1>你沒能撐過 1990 年的夜晚</h1>
+        <p id="gameover-stats">擊殺殭屍：0 隻 · 存活時間：0 秒</p>
+        <div class="gameover-actions">
+          <button id="btn-gameover-menu" class="menu-btn subtle">返回主畫面</button>
+          <button id="btn-restart" class="primary-btn">重新開始這一夜</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- In-Browser 3D Town & Building Editor Overlay -->
+    <div id="editor-overlay" class="editor-overlay hidden">
+      <!-- Top Toolbar -->
+      <div class="ed-topbar">
+        <div class="ed-brand">
+          <span class="ed-badge">ARCHITECT MODE</span>
+          <span class="ed-title">3D 城鎮／建築編輯器</span>
+        </div>
+
+        <div class="ed-toolbar-group">
+          <button id="btn-ed-roofs" type="button" class="ed-btn active">屋頂透視 [H]: 隱藏屋頂</button>
+          <button id="btn-ed-light" type="button" class="ed-btn active">施工照明 [L]: 開</button>
+          <button id="btn-ed-rotate" type="button" class="ed-btn">旋轉方向 [R]: 0°</button>
+          <button id="btn-ed-undo" type="button" class="ed-btn">復原 (0)</button>
+        </div>
+
+        <div class="ed-toolbar-group">
+          <button id="btn-ed-save" type="button" class="ed-btn">儲存草稿</button>
+          <button id="btn-ed-export" type="button" class="ed-btn" title="下載 town1990.json">匯出 JSON</button>
+          <button id="btn-ed-import" type="button" class="ed-btn" title="讀取電腦上的 .json 地圖檔">匯入 JSON</button>
+          <input id="editor-file-input" type="file" accept=".json" class="hidden" />
+          <button id="btn-ed-reset" type="button" class="ed-btn danger">重置預設</button>
+          <button id="btn-ed-play" type="button" class="ed-btn play">▶ 立即試玩</button>
+          <button id="btn-ed-exit" type="button" class="ed-btn">返回選單</button>
+        </div>
+      </div>
+
+      <!-- Left Categorized Asset Palette -->
+      <div class="ed-sidebar">
+        <div id="editor-cat-tabs" class="ed-tabs">
+          <button type="button" class="ed-tab active" data-cat="rooms">快速蓋房</button>
+          <button type="button" class="ed-tab" data-cat="ground">道路地磚</button>
+          <button type="button" class="ed-tab" data-cat="walls">牆體門窗</button>
+          <button type="button" class="ed-tab" data-cat="props">家具載具</button>
+          <button type="button" class="ed-tab" data-cat="spawns">出生點</button>
+        </div>
+        <div id="editor-palette-list" class="ed-palette-list"></div>
+        <div id="editor-tool-hint" class="ed-tool-hint"></div>
+      </div>
+
+      <!-- Bottom Status & Controls Legend -->
+      <div class="ed-bottombar">
+        <span id="editor-coords">格點 (48, 54) · 世界座標 (0, 6)</span>
+        <span class="ed-shortcuts">
+          <kbd>左鍵</kbd> 放置/拉框 · <kbd>右鍵拖曳</kbd> 或 <kbd>WASD</kbd> 平移鏡頭 · <kbd>滾輪</kbd> 縮放 · <kbd>R</kbd> 旋轉 · <kbd>H</kbd> 屋頂透視 · <kbd>Ctrl+Z</kbd> 復原
+        </span>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
